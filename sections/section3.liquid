@@ -1,0 +1,581 @@
+{% comment %} <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Instrument+Serif&display=swap">
+
+{%- style -%}
+  #FullWidthImage-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    height: {{ section.settings.section_height }}px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  #FullWidthImage-{{ section.id }} .full-width-image__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  #FullWidthImage-{{ section.id }} .full-width-image__overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+  }
+
+  @media screen and (max-width: 749px) {
+    #FullWidthImage-{{ section.id }} {
+      height: {{ section.settings.mobile_section_height }}px;
+    }
+  }
+{%- endstyle -%}
+
+
+<div id="FullWidthImage-{{ section.id }}" class="full-width-image">
+
+  {%- if section.settings.image != blank -%}
+
+    {{
+      section.settings.image
+      | image_url: width: 3840
+      | image_tag:
+        class: 'full-width-image__bg',
+        widths: '480, 750, 1100, 1500, 2000, 3000, 3840',
+        sizes: '100vw',
+        loading: 'lazy'
+    }}
+
+  {%- endif -%}
+
+
+  <svg
+    class="full-width-image__overlay"
+    viewBox="0 0 1000 500"
+    preserveAspectRatio="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+
+    <defs>
+
+      <mask
+        id="text-cutout-{{ section.id }}"
+        maskUnits="userSpaceOnUse"
+        x="0"
+        y="0"
+        width="1000"
+        height="500"
+      >
+
+        <!-- WHITE = visible white -->
+        <rect
+          x="0"
+          y="0"
+          width="1000"
+          height="500"
+          fill="white"
+        />
+
+        <!-- BLACK = transparent / image visible -->
+
+        <!-- BEST -->
+        <text
+          x="405"
+          y="290"
+          text-anchor="end"
+          fill="black"
+          font-family="Pinyon Script"
+          font-size="{{ section.settings.heading_font_size | times: 1.15 }}"
+        >{{ section.settings.heading_script }}</text>
+
+
+        <!-- SELLERS -->
+        <text
+          x="420"
+          y="290"
+          text-anchor="start"
+          fill="black"
+          font-family="Instrument Serif"
+          font-size="{{ section.settings.heading_font_size }}"
+        >{{ section.settings.heading_serif }}</text>
+
+      </mask>
+
+    </defs>
+
+
+    <!-- WHITE OVERLAY -->
+
+    <rect
+      x="0"
+      y="0"
+      width="1000"
+      height="500"
+      fill="{{ section.settings.overlay_bg_color }}"
+      mask="url(#text-cutout-{{ section.id }})"
+    />
+
+  </svg>
+
+</div>
+
+
+{% schema %}
+{
+  "name": "Full width image",
+  "tag": "section",
+  "class": "section",
+
+  "settings": [
+
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+
+    {
+      "type": "range",
+      "id": "section_height",
+      "min": 120,
+      "max": 500,
+      "step": 4,
+      "unit": "px",
+      "label": "Section height",
+      "default": 260
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_section_height",
+      "min": 120,
+      "max": 500,
+      "step": 4,
+      "unit": "px",
+      "label": "Section height (mobile)",
+      "default": 180
+    },
+
+    {
+      "type": "header",
+      "content": "Overlay heading"
+    },
+
+    {
+      "type": "text",
+      "id": "heading_script",
+      "label": "Heading — script part",
+      "info": "Rendered in Pinyon Script",
+      "default": "Best"
+    },
+
+    {
+      "type": "text",
+      "id": "heading_serif",
+      "label": "Heading — serif part",
+      "info": "Rendered in Instrument Serif",
+      "default": "Sellers"
+    },
+
+    {
+      "type": "color",
+      "id": "overlay_bg_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "min": 40,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 88
+    }
+
+  ],
+
+  "presets": [
+    {
+      "name": "Full width image"
+    }
+  ]
+}
+{% endschema %} {% endcomment %}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Instrument+Serif&display=swap">
+
+{%- style -%}
+  #FullWidthImage-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    height: {{ section.settings.section_height }}px;
+    overflow: hidden;
+  }
+
+  /* IMAGE */
+  #FullWidthImage-{{ section.id }} .full-width-image__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    z-index: 0;
+  }
+
+  /* WHITE OVERLAY */
+  #FullWidthImage-{{ section.id }} .full-width-image__white {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: {{ section.settings.overlay_bg_color }};
+    z-index: 1;
+
+    /*
+      The white layer gets its transparency from the text mask
+    */
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* TEXT */
+  #FullWidthImage-{{ section.id }} .full-width-image__heading-wrap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    pointer-events: none;
+  }
+
+  #FullWidthImage-{{ section.id }} .full-width-image__heading {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    white-space: nowrap;
+
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
+
+    /*
+      Text itself is transparent
+    */
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+
+    /*
+      Image is NOT applied to the text.
+      The image underneath will show through.
+    */
+  }
+
+  #FullWidthImage-{{ section.id }} .full-width-image__heading-script {
+    font-family: 'Pinyon Script', cursive;
+    font-size: {{ section.settings.heading_font_size | times: 1.15 }}px;
+  }
+
+  #FullWidthImage-{{ section.id }} .full-width-image__heading-serif {
+    font-family: 'Instrument Serif', serif;
+    font-size: {{ section.settings.heading_font_size }}px;
+  }
+
+  /*
+    The text is used as a mask over the white layer.
+    This creates the actual transparent/cut-out letters.
+  */
+  #FullWidthImage-{{ section.id }} .full-width-image__white {
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  @media screen and (max-width: 749px) {
+    #FullWidthImage-{{ section.id }} {
+      height: {{ section.settings.mobile_section_height }}px;
+    }
+
+    #FullWidthImage-{{ section.id }} .full-width-image__heading-script {
+      font-size: {{ section.settings.heading_font_size | times: 0.5 }}px;
+    }
+
+    #FullWidthImage-{{ section.id }} .full-width-image__heading-serif {
+      font-size: {{ section.settings.heading_font_size | times: 0.45 }}px;
+    }
+  }
+{%- endstyle -%}
+
+
+<div id="FullWidthImage-{{ section.id }}" class="full-width-image">
+
+  {%- if section.settings.image != blank -%}
+
+    {{
+      section.settings.image
+      | image_url: width: 3840
+      | image_tag:
+        class: 'full-width-image__bg',
+        widths: '480, 750, 1100, 1500, 2000, 3000, 3840',
+        sizes: '100vw',
+        loading: 'lazy'
+    }}
+
+  {%- endif -%}
+
+
+  <!-- WHITE BACKGROUND -->
+  <div class="full-width-image__white"></div>
+
+
+  <!-- TRANSPARENT TEXT -->
+  {%- if section.settings.heading_script != blank or section.settings.heading_serif != blank -%}
+
+    <div class="full-width-image__heading-wrap">
+
+      <h2 class="full-width-image__heading">
+
+        {%- if section.settings.heading_script != blank -%}
+          <span class="full-width-image__heading-script">
+            {{ section.settings.heading_script }}
+          </span>
+        {%- endif -%}
+
+        {%- if section.settings.heading_serif != blank -%}
+          <span class="full-width-image__heading-serif">
+            {{ section.settings.heading_serif }}
+          </span>
+        {%- endif -%}
+
+      </h2>
+
+    </div>
+
+  {%- endif -%}
+
+</div>
+
+
+<script>
+(function () {
+
+  const root = document.getElementById(
+    'FullWidthImage-{{ section.id }}'
+  );
+
+  if (!root) return;
+
+  const white = root.querySelector(
+    '.full-width-image__white'
+  );
+
+  const heading = root.querySelector(
+    '.full-width-image__heading'
+  );
+
+  if (!white || !heading) return;
+
+
+  function createTextMask() {
+
+    const rect = heading.getBoundingClientRect();
+    const rootRect = root.getBoundingClientRect();
+
+    const canvas = document.createElement('canvas');
+
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = rootRect.width * dpr;
+    canvas.height = rootRect.height * dpr;
+
+    canvas.style.width = rootRect.width + 'px';
+    canvas.style.height = rootRect.height + 'px';
+
+    const ctx = canvas.getContext('2d');
+
+    ctx.scale(dpr, dpr);
+
+    /*
+      White = visible white overlay
+      Black = transparent/cut-out area
+    */
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(
+      0,
+      0,
+      rootRect.width,
+      rootRect.height
+    );
+
+    /*
+      Use the actual heading element as a mask
+    */
+
+    const spans = heading.querySelectorAll('span');
+
+    spans.forEach(function(span) {
+
+      const spanRect = span.getBoundingClientRect();
+
+      const style = window.getComputedStyle(span);
+
+      ctx.font =
+        style.fontStyle + ' ' +
+        style.fontWeight + ' ' +
+        style.fontSize + ' ' +
+        style.fontFamily;
+
+      ctx.fillStyle = '#000000';
+
+      const x =
+        spanRect.left -
+        rootRect.left;
+
+      const y =
+        spanRect.top -
+        rootRect.top +
+        spanRect.height * 0.78;
+
+      ctx.fillText(
+        span.textContent,
+        x,
+        y
+      );
+
+    });
+
+
+    const maskUrl =
+      canvas.toDataURL('image/png');
+
+    white.style.webkitMaskImage =
+      'url("' + maskUrl + '")';
+
+    white.style.maskImage =
+      'url("' + maskUrl + '")';
+
+    white.style.webkitMaskSize =
+      '100% 100%';
+
+    white.style.maskSize =
+      '100% 100%';
+
+  }
+
+
+  function update() {
+
+    if (
+      document.fonts &&
+      document.fonts.ready
+    ) {
+
+      document.fonts.ready.then(
+        createTextMask
+      );
+
+    } else {
+
+      createTextMask();
+
+    }
+
+  }
+
+
+  window.addEventListener(
+    'resize',
+    update
+  );
+
+  update();
+
+})();
+</script>
+
+
+{% schema %}
+{
+  "name": "Full width image",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "section_height",
+      "min": 120,
+      "max": 500,
+      "step": 4,
+      "unit": "px",
+      "label": "Section height",
+      "default": 260
+    },
+    {
+      "type": "range",
+      "id": "mobile_section_height",
+      "min": 120,
+      "max": 500,
+      "step": 4,
+      "unit": "px",
+      "label": "Section height (mobile)",
+      "default": 180
+    },
+    {
+      "type": "header",
+      "content": "Overlay heading"
+    },
+    {
+      "type": "text",
+      "id": "heading_script",
+      "label": "Heading — script part",
+      "default": "Best"
+    },
+    {
+      "type": "text",
+      "id": "heading_serif",
+      "label": "Heading — serif part",
+      "default": "Sellers"
+    },
+    {
+      "type": "color",
+      "id": "overlay_bg_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "min": 40,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 88
+    }
+  ],
+  "presets": [
+    {
+      "name": "Full width image"
+    }
+  ]
+}
+{% endschema %}
