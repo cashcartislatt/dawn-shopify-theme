@@ -1,114 +1,174 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Beau+Rivage&family=La+Belle+Aurore&display=swap">
 {{ 'component-newsletter.css' | asset_url | stylesheet_tag }}
 
+{%- liquid
+  assign inset = section.settings.right_image_inset
+  assign mobile_margin = section.settings.side_margin | at_most: 16
+  assign mobile_panel_height = section.settings.panel_height | times: 0.85 | round
+-%}
+
 {%- style -%}
-  #Drop-{{ section.id }} {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: calc(100% - {{ section.settings.side_margin | times: 2 }}px);
-    margin: {{ section.settings.side_margin }}px {{ section.settings.side_margin }}px;
-   
-    gap:8px;
-    border-radius: {{ section.settings.corner_radius }}px;
-    overflow: hidden;
+  #Drop-{{ section.id }},
+  #Drop-{{ section.id }} *,
+  #Drop-{{ section.id }} *::before,
+  #Drop-{{ section.id }} *::after {
+    box-sizing: border-box;
   }
 
-  /* ---------- LEFT PANEL ---------- */
+  #Drop-{{ section.id }} {
+    --drop-radius: {{ section.settings.corner_radius }}px;
+    --drop-inset: {{ inset }}px;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: {{ section.settings.side_margin }}px;
+  }
+
+  /* ---------- LEFT PANEL ----------
+     The image is a real <img> (width:100%, height:auto) so it is always shown
+     in full at its natural ratio. The countdown sits on top of it in the same
+     grid cell, so the panel can never be shorter than its content either. */
   #Drop-{{ section.id }} .drop-left {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     background-color: {{ section.settings.left_bg_color }};
-    background-image: {% if section.settings.left_image != blank %}url({{ section.settings.left_image | image_url: width: 1500 }}){% endif %};
-    background-size: cover;
-    background-position: center;
+    border-radius: var(--drop-radius);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  #Drop-{{ section.id }} .drop-left--no-image {
+    min-height: {{ section.settings.panel_height }}px;
+  }
+
+  #Drop-{{ section.id }} .drop-left__media {
+    grid-area: 1 / 1;
+    align-self: center;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  #Drop-{{ section.id }} .drop-left__content {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: {{ section.settings.left_content_valign }};
     justify-content: center;
-    min-height: {{ section.settings.panel_height }}px;
-    padding: 32px 24px;
+    padding: 20px;
+    padding: clamp(14px, 5cqw, 32px);
   }
 
   #Drop-{{ section.id }} .drop-left__inner {
-    text-align: center;
     width: 100%;
-    max-width: 340px;
+    max-width: 100%;
+    text-align: center;
   }
 
   #Drop-{{ section.id }} .drop-left__heading {
     font-family: 'Beau Rivage', cursive;
-    font-size: 40px;
+    font-size: 34px;
+    font-size: clamp(28px, 9cqw, 40px);
     line-height: 1;
     color: {{ section.settings.left_text_color }};
-    margin: 0 0 30px;
+    margin: 0 0 20px;
+    margin: 0 0 clamp(14px, 6.5cqw, 30px);
+    overflow-wrap: break-word;
   }
 
+  /* Everything inside the countdown is sized in em, so changing this single
+     font-size scales boxes, gaps, separators and labels together. */
   #Drop-{{ section.id }} .drop-countdown {
+    font-size: clamp(13px, 4vw, 22px);
+    font-size: clamp(13px, 5.2cqw, 22px);
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    gap: 5px;
-    margin: 0 0 65px;
+    gap: 0.25em;
+    margin: 0 0 40px;
+    margin: 0 0 clamp(20px, 14cqw, 85px);
   }
 
   #Drop-{{ section.id }} .drop-countdown__group {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 0.35em;
   }
 
   #Drop-{{ section.id }} .drop-countdown__digits {
     display: flex;
-    gap: 6px;
+    gap: 0.27em;
   }
 
   #Drop-{{ section.id }} .drop-countdown__unit {
     background: {{ section.settings.box_bg_color }};
     color: {{ section.settings.box_text_color }};
-    font-size: 22px;
+    font-size: 1.2em;
     font-weight: 600;
-    min-width: 26px;
-    padding: 5px 15px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    width: 1.7em;
+    padding: 0.25em 0;
     border-radius: 3px;
     text-align: center;
   }
 
   #Drop-{{ section.id }} .drop-countdown__separator {
+    display: flex;
+    align-items: center;
+    height: 1.75em;
     color: {{ section.settings.box_bg_color }};
-    font-size: 20px;
+    font-size: 0.9em;
     font-weight: 600;
-    padding-top: 4px;
+    line-height: 1;
   }
 
   #Drop-{{ section.id }} .drop-countdown__label {
     text-align: center;
     color: {{ section.settings.left_text_color }};
     font-family: 'La Belle Aurore', cursive;
-    font-size: 20px;
+    font-size: 0.9em;
+    line-height: 1.2;
     letter-spacing: 0.5px;
     text-transform: capitalize;
+    white-space: nowrap;
     opacity: 0.85;
   }
 
-  /* ---------- RIGHT PANEL ---------- */
+  /* ---------- RIGHT PANEL ----------
+     Same idea: real <img>, natural ratio, heading overlaid on top of it. */
   #Drop-{{ section.id }} .drop-right {
     display: flex;
     flex-direction: column;
     background-color: {{ section.settings.right_bg_color }};
-     border: 1px #d9d9d9 solid;
-     border-radius:3px;
+    border: 1px #d9d9d9 solid;
+    border-radius: var(--drop-radius);
+    overflow: hidden;
+    container-type: inline-size;
   }
 
   #Drop-{{ section.id }} .drop-right__image {
     position: relative;
-    flex: 1 1 auto;
-    min-height: {{ section.settings.panel_height | times: 0.68 }}px;
+    margin: var(--drop-inset) var(--drop-inset) 0;
+    line-height: 0;
+    overflow: hidden;
+  }
+
+  #Drop-{{ section.id }} .drop-right__image--empty {
+    aspect-ratio: 4 / 3;
     background-color: #ddd;
-    background-image: {% if section.settings.right_image != blank %}url({{ section.settings.right_image | image_url: width: 1500 }}){% endif %};
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    align-items: flex-end;
-    padding: 20px 24px;
+  }
+
+  #Drop-{{ section.id }} .drop-right__media {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
   }
 
   #Drop-{{ section.id }} .drop-right__image::after {
@@ -120,16 +180,24 @@
   }
 
   #Drop-{{ section.id }} .drop-right__heading {
-    position: relative;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 1;
-    font-family: 'Beau Rivage', cursive;
-    font-size: 34px;
-    color: #ffffff;
     margin: 0;
+    padding: 16px;
+    padding: clamp(12px, 4cqw, 24px);
+    font-family: 'Beau Rivage', cursive;
+    font-size: 30px;
+    font-size: clamp(24px, 7.5cqw, 34px);
+    line-height: 1.05;
+    color: #ffffff;
+    overflow-wrap: break-word;
   }
 
   #Drop-{{ section.id }} .drop-newsletter {
-    padding: 20px 24px 22px;
+    padding: 18px max(var(--drop-inset), 16px) 20px;
   }
 
   #Drop-{{ section.id }} .drop-newsletter__label {
@@ -159,6 +227,7 @@
   #Drop-{{ section.id }} .drop-newsletter__input {
     flex: 1 1 auto;
     width: 100%;
+    min-width: 0;
     border: none;
     background: transparent;
     outline: none;
@@ -225,73 +294,96 @@
     height: 100%;
   }
 
+  /* ---------- MOBILE: stack the panels ---------- */
   @media screen and (max-width: 749px) {
     #Drop-{{ section.id }} {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      margin: {{ mobile_margin }}px;
     }
 
-    #Drop-{{ section.id }} .drop-left {
-      min-height: {{ section.settings.panel_height | times: 0.85 }}px;
+    #Drop-{{ section.id }} .drop-left--no-image {
+      min-height: {{ mobile_panel_height }}px;
     }
 
-    #Drop-{{ section.id }} .drop-right__image {
-      min-height: 220px;
+    /* 16px stops iOS Safari from zooming the page when the field is focused */
+    #Drop-{{ section.id }} .drop-newsletter__input {
+      font-size: 16px;
+    }
+
+    #Drop-{{ section.id }} .drop-newsletter__submit {
+      min-height: 44px;
+      padding: 4px 4px 4px 12px;
     }
   }
 {%- endstyle -%}
 
 <div id="Drop-{{ section.id }}" class="drop-announcement color-{{ section.settings.color_scheme }}">
 
-  <!-- LEFT: background image + real countdown -->
-  <div class="drop-left">
-    <div class="drop-left__inner">
-      {%- if section.settings.left_heading != blank -%}
-        <p class="drop-left__heading">{{ section.settings.left_heading }}</p>
-      {%- endif -%}
+  <!-- LEFT: image + real countdown -->
+  <div class="drop-left{% if section.settings.left_image == blank %} drop-left--no-image{% endif %}">
+    {%- if section.settings.left_image != blank -%}
+      {{
+        section.settings.left_image
+        | image_url: width: 1600
+        | image_tag:
+          class: 'drop-left__media',
+          widths: '400, 600, 800, 1000, 1200, 1600',
+          sizes: '(min-width: 750px) 50vw, 100vw',
+          loading: 'lazy',
+          alt: section.settings.left_image.alt
+      }}
+    {%- endif -%}
 
-      <div
-        class="drop-countdown"
-        data-countdown
-        data-target="{{ section.settings.countdown_date }}T{{ section.settings.countdown_time }}:00"
-      >
-        <div class="drop-countdown__group">
-          <div class="drop-countdown__digits">
-            <span class="drop-countdown__unit" data-digit="days-0">0</span>
-            <span class="drop-countdown__unit" data-digit="days-1">0</span>
+    <div class="drop-left__content">
+      <div class="drop-left__inner">
+        {%- if section.settings.left_heading != blank -%}
+          <p class="drop-left__heading">{{ section.settings.left_heading }}</p>
+        {%- endif -%}
+
+        <div
+          class="drop-countdown"
+          data-countdown
+          data-target="{{ section.settings.countdown_date }}T{{ section.settings.countdown_time }}:00"
+        >
+          <div class="drop-countdown__group">
+            <div class="drop-countdown__digits">
+              <span class="drop-countdown__unit" data-digit="days-0">0</span>
+              <span class="drop-countdown__unit" data-digit="days-1">0</span>
+            </div>
+            <span class="drop-countdown__label">Days</span>
           </div>
-          <span class="drop-countdown__label">Days</span>
-        </div>
 
-        <span class="drop-countdown__separator">:</span>
-
-        <div class="drop-countdown__group">
-          <div class="drop-countdown__digits">
-            <span class="drop-countdown__unit" data-digit="hours-0">0</span>
-            <span class="drop-countdown__unit" data-digit="hours-1">0</span>
-          </div>
-          <span class="drop-countdown__label">Hours</span>
-        </div>
-
-        {% comment %} {%- if section.settings.show_minutes -%}
           <span class="drop-countdown__separator">:</span>
 
           <div class="drop-countdown__group">
             <div class="drop-countdown__digits">
-              <span class="drop-countdown__unit" data-digit="minutes-0">0</span>
-              <span class="drop-countdown__unit" data-digit="minutes-1">0</span>
+              <span class="drop-countdown__unit" data-digit="hours-0">0</span>
+              <span class="drop-countdown__unit" data-digit="hours-1">0</span>
             </div>
-            <span class="drop-countdown__label">Minutes</span>
+            <span class="drop-countdown__label">Hours</span>
           </div>
-        {%- endif -%} {% endcomment %}
 
-        <span class="drop-countdown__separator">:</span>
+          {% comment %} {%- if section.settings.show_minutes -%}
+            <span class="drop-countdown__separator">:</span>
 
-        <div class="drop-countdown__group">
-          <div class="drop-countdown__digits">
-            <span class="drop-countdown__unit" data-digit="seconds-0">0</span>
-            <span class="drop-countdown__unit" data-digit="seconds-1">0</span>
+            <div class="drop-countdown__group">
+              <div class="drop-countdown__digits">
+                <span class="drop-countdown__unit" data-digit="minutes-0">0</span>
+                <span class="drop-countdown__unit" data-digit="minutes-1">0</span>
+              </div>
+              <span class="drop-countdown__label">Minutes</span>
+            </div>
+          {%- endif -%} {% endcomment %}
+
+          <span class="drop-countdown__separator">:</span>
+
+          <div class="drop-countdown__group">
+            <div class="drop-countdown__digits">
+              <span class="drop-countdown__unit" data-digit="seconds-0">0</span>
+              <span class="drop-countdown__unit" data-digit="seconds-1">0</span>
+            </div>
+            <span class="drop-countdown__label">Seconds</span>
           </div>
-          <span class="drop-countdown__label">Seconds</span>
         </div>
       </div>
     </div>
@@ -299,7 +391,21 @@
 
   <!-- RIGHT: image on top, newsletter signup below -->
   <div class="drop-right">
-    <div class="drop-right__image">
+    <div class="drop-right__image{% if section.settings.right_image == blank %} drop-right__image--empty{% endif %}">
+      {%- if section.settings.right_image != blank -%}
+        {%- assign right_alt = section.settings.right_image.alt | default: section.settings.right_heading -%}
+        {{
+          section.settings.right_image
+          | image_url: width: 1600
+          | image_tag:
+            class: 'drop-right__media',
+            widths: '400, 600, 800, 1000, 1200, 1600',
+            sizes: '(min-width: 750px) 50vw, 100vw',
+            loading: 'lazy',
+            alt: right_alt
+        }}
+      {%- endif -%}
+
       {%- if section.settings.right_heading != blank -%}
         <p class="drop-right__heading">{{ section.settings.right_heading }}</p>
       {%- endif -%}
@@ -376,6 +482,7 @@
 
     var target = new Date(el.getAttribute('data-target')).getTime();
     var hasMinutes = !!el.querySelector('[data-digit="minutes-0"]');
+    var timer = null;
 
     function pad(n) {
       return String(n).padStart(2, '0');
@@ -390,20 +497,20 @@
     }
 
     function tick() {
-      var now = Date.now();
-      var diff = target - now;
+      var diff = target - Date.now();
 
       if (isNaN(target) || diff <= 0) {
         setDigits('days', 0);
         setDigits('hours', 0);
         if (hasMinutes) setDigits('minutes', 0);
         setDigits('seconds', 0);
-        clearInterval(timer);
-        return;
+        if (timer) clearInterval(timer);
+        return false;
       }
 
       var totalSeconds = Math.floor(diff / 1000);
-      var days = Math.floor(totalSeconds / 86400);
+      // Only two digit boxes for days, so cap at 99
+      var days = Math.min(Math.floor(totalSeconds / 86400), 99);
       var hours = Math.floor((totalSeconds % 86400) / 3600);
       var minutes = Math.floor((totalSeconds % 3600) / 60);
       var seconds = totalSeconds % 60;
@@ -412,10 +519,12 @@
       setDigits('hours', hours);
       if (hasMinutes) setDigits('minutes', minutes);
       setDigits('seconds', seconds);
+      return true;
     }
 
-    tick();
-    var timer = setInterval(tick, 1000);
+    if (tick()) {
+      timer = setInterval(tick, 1000);
+    }
   })();
 </script>
 
@@ -439,6 +548,7 @@
       "step": 4,
       "unit": "px",
       "label": "Section margin (all sides)",
+      "info": "On mobile this is automatically limited to 16px.",
       "default": 24
     },
     {
@@ -448,7 +558,8 @@
       "max": 600,
       "step": 10,
       "unit": "px",
-      "label": "Panel height",
+      "label": "Panel height (only used when no left image is set)",
+      "info": "With an image, the panel follows the image's own proportions so nothing is cropped.",
       "default": 380
     },
     {
@@ -494,6 +605,7 @@
       "type": "color",
       "id": "left_bg_color",
       "label": "Background color (fallback)",
+      "info": "Match this to your image's background color so any spare space blends in.",
       "default": "#3b1f14"
     },
     {
@@ -548,6 +660,17 @@
       "type": "image_picker",
       "id": "right_image",
       "label": "Top image"
+    },
+    {
+      "type": "range",
+      "id": "right_image_inset",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Space around image",
+      "info": "16px matches the design. Set to 0 for an edge-to-edge image.",
+      "default": 16
     },
     {
       "type": "text",

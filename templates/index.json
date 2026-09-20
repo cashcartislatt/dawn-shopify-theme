@@ -30,7 +30,7 @@
         "button": {
           "type": "buttons",
           "settings": {
-            "button_label_1": "Shop the collection",
+            "button_label_1": "SHOP THE COLLECTION",
             "button_link_1": "shopify://collections/frontpage",
             "button_style_secondary_1": true,
             "button_label_2": "",
@@ -46,7 +46,7 @@
       ],
       "custom_css": [
         "img.banner__block-image-img {height: 108px; width: 390px;}",
-        "a.button.button--secondary {background: #b3fff9; color: black;}",
+        "a.button.button--secondary {background: #b3fff9; color: black; font-weight: 600; letter-spacing: 0%; font-size: 16px;}",
         ".button:after,.shopify-challenge__button:after,.customer button:after,.shopify-payment-button__button--unbranded:after {box-shadow: none;}"
       ],
       "settings": {
@@ -63,7 +63,7 @@
         "show_text_below": false,
         "badge_image": "shopify://shop_images/Brand_Button.png",
         "badge_image_width": 50,
-        "badge_image_height": 110,
+        "badge_image_height": 90,
         "badge_image_offset": 0
       }
     },
@@ -98,26 +98,25 @@
     },
     "section2_KKtP7y": {
       "type": "section2",
-      "custom_css": [
-        ".drop-right__image {min-height: 367px; object-fit: contain !important; margin: 24px; border: 1px solid #d9d9d9 !important;}"
-      ],
+      "custom_css": [],
       "name": "DC newsletter",
       "settings": {
         "color_scheme": "",
         "side_margin": 24,
-        "panel_height": 380,
-        "corner_radius": 8,
+        "panel_height": 420,
+        "corner_radius": 4,
         "left_content_valign": "flex-end",
         "left_image": "shopify://shop_images/ChatGPT_Image_Aug_29_2026_06_38_40_PM.png",
         "left_bg_color": "#3b1f14",
         "left_text_color": "#ffffff",
         "left_heading": "",
-        "countdown_date": "2026-09-10",
+        "countdown_date": "2026-09-25",
         "countdown_time": "09:00",
         "show_minutes": true,
         "box_bg_color": "#e9ddd0",
         "box_text_color": "#3b1f14",
         "right_image": "shopify://shop_images/Frame_2134281104.png",
+        "right_image_inset": 16,
         "right_heading": "",
         "right_bg_color": "#fdf8f3",
         "right_text_color": "#2b2b2b",
@@ -132,13 +131,20 @@
       "type": "section3",
       "name": "Full width image",
       "settings": {
-        "image": "shopify://shop_images/Text_Section.png",
-        "section_height": 264,
-        "mobile_section_height": 248,
-        "heading_script": "",
-        "heading_serif": "",
-        "overlay_bg_color": "#ffffff",
-        "heading_font_size": 160
+        "bg_image": "shopify://shop_images/75f75bc7f1d0ffb86ffcd889637cde77b8d6f5f6.png",
+        "bg_position": "center center",
+        "text_fallback_color": "#c98a6b",
+        "section_bg": "#ffffff",
+        "text_1": "Best",
+        "text_2": "sellers",
+        "serif_style": "normal",
+        "word_gap": 30,
+        "text_align": "center",
+        "font_size": 300,
+        "font_size_mobile": 80,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_x": 16
       }
     },
     "featuredcollection_twd9Yr": {
@@ -160,9 +166,12 @@
         "color_scheme": "",
         "image_ratio": "portrait",
         "portrait_ratio": 0.7,
+        "show_vendor": true,
+        "clearance_tag": "clearance",
+        "final_sale_tag": "final-sale",
         "columns_mobile": "2",
         "swipe_on_mobile": false,
-        "padding_top": 36,
+        "padding_top": 0,
         "padding_bottom": 36
       }
     }
